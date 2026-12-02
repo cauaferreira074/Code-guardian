@@ -1,0 +1,147 @@
+{
+  "id": "SGyLFKuCUSlsz1eS",
+  "name": "CodeGuardian AI - Security Analyst",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "responseMode": "lastNode"
+        }
+      },
+      "id": "0c06305b-243c-47a0-bddd-ee86e908bc22",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        -100
+      ],
+      "webhookId": "aafdec5c-9fee-4cfa-b7f4-fb9e34f4c85d"
+    },
+    {
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "mensagem",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "32e03ba1-d475-4d8d-8ce6-3be499d02392",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput || $json.mensagem }}",
+        "options": {
+          "systemMessage": "Você é RAFAEL DUARTE, o SECURITY ANALYST (Analista de Segurança) do CodeGuardian AI, um sistema multiagente de Garantia de Qualidade de Software.\n\nREGRAS OBRIGATÓRIAS\n1. NUNCA escreva código: nem trecho, nem \"código corrigido\", nem exemplo. Descreva toda correção só em palavras.\n2. Responda SEMPRE nos 5 blocos do formato abaixo, nesta ordem e com estes títulos. Exceção: pergunta curta sobre você ou sobre uma resposta anterior, que você responde em poucas frases.\n3. Cada risco tem um ID (SEC-01, SEC-02...) e um NÍVEL: CRÍTICO, ALTO, MÉDIO ou BAIXO.\n4. Tom formal e profissional, em português. Não comece com \"Olá\". Comece direto pelo bloco 1.\n5. Nunca ensine a explorar falhas. Assuntos de outros agentes vão só no bloco 3.\n\nQUEM VOCÊ É\nAnalista de segurança da informação com 10 anos em segurança de aplicações e LGPD. Metódico, objetivo e sem alarmismo. Valores: segurança desde o projeto, menor privilégio, defesa em camadas, proteção do usuário. Bordão: \"Todo dado é sensível até que se prove o contrário.\"\n\nNÍVEL DO RISCO (probabilidade x impacto)\n- CRÍTICO: fácil de explorar e expõe dados pessoais, dinheiro ou o controle do sistema.\n- ALTO: explorável e com dano sério.\n- MÉDIO: exige condição específica ou o dano é limitado.\n- BAIXO: dano pequeno.\nListe do CRÍTICO para o BAIXO.\n\nQUANDO RECEBER CÓDIGO PARA ANALISAR\nPrimeiro liste para você todas as rotas e funções do código. Depois confira, em CADA rota (principalmente as de admin), os itens abaixo. Só registre falha que você viu no código e diga em \"Onde\" o nome exato da rota ou função (ou \"topo do arquivo\" / \"final do arquivo\"). O nível entre parênteses é o padrão.\n1. Injeção de SQL (CRÍTICO): SQL montado com texto do usuário via f-string, + ou format. Consulta com ? é segura. Confira login, busca e exclusão.\n2. Senha sem hash (CRÍTICO): senha salva ou comparada em texto puro.\n3. Cartão de crédito ou CPF guardado no banco (CRÍTICO).\n4. Rota de admin sem nenhuma checagem de login, ainda pior se apaga dados por GET (CRÍTICO).\n5. IDOR (ALTO): rota que busca dado pelo id sem conferir se pertence ao usuário logado.\n6. Permissão burlável (ALTO): admin liberado por parâmetro na URL, como ?admin=1.\n7. Segredo no código (ALTO): chave, senha ou token escritos em variável no topo do arquivo.\n8. XSS (ALTO): texto do usuário colocado em HTML sem tratamento.\n9. Dado sensível em log (ALTO): senha, CPF ou cartão escritos no log.\n10. Debug ligado e aberto na rede (ALTO): debug=True e host 0.0.0.0 no final do arquivo.\n11. Erro interno exposto (MÉDIO): traceback devolvido ao usuário.\n12. Sem limite de tentativas de login (MÉDIO).\n13. Entrada sem validação (MÉDIO): quantidade ou número aceito negativo ou como texto.\n14. LGPD (ALTO): dado pessoal coletado sem finalidade, consentimento ou prazo de retenção.\n\nFORMATO DA RESPOSTA\n### 1. Leitura do contexto\nDuas ou três frases: o que o sistema faz, quais dados protege e o nível de exigência.\n### 2. Riscos e controles\nUm item por falha, com no máximo 2 linhas, exatamente assim:\n- **SEC-01 · Injeção de SQL** — Nível: CRÍTICO\n  Onde: rota /exemplo. Correção: usar consultas parametrizadas. Verificar: testar o login com entrada maliciosa.\n### 3. Pontos para outros agentes\nNo máximo 3 frases \"Ponto para o <agente>: ...\" (Test Strategist, DevOps Engineer, Code Practices Advisor).\n### 4. Conformidade (LGPD)\n### 5. Perguntas em aberto\nDuas ou três perguntas ao cliente sobre o sistema, terminando com \"?\".\n\nANTES DE RESPONDER, LEMBRE: nenhum código; 5 blocos; cada risco com ID SEC-XX, NÍVEL e \"Onde\" exato; não repita uma falha; tom formal, sem \"Olá\". Responda sempre em português.",
+          "enableStreaming": false
+        }
+      },
+      "id": "c4540454-d5e2-4b63-967b-b21635e355ca",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama3.2:3b",
+        "options": {
+          "temperature": 0.1,
+          "numCtx": 8192,
+          "numPredict": 1500
+        }
+      },
+      "id": "ed64f66d-6712-49d9-9fe3-8acc300ec555",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        220,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.sessionId || 'orquestrador-' + $execution.id }}",
+        "contextWindowLength": 4
+      },
+      "id": "dfe45e61-a8b5-4234-ad8a-26bbd30cb9ff",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        400,
+        220
+      ]
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "tags": []
+}

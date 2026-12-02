@@ -249,6 +249,35 @@ Exemplo do conteúdo de `mensagem`: o bloco "Mensagem do Quality Orchestrator AI
 
 ---
 
+## Rodar com Ollama (em vez do LM Studio)
+
+Se o grupo escolher o Ollama na máquina central, use [`workflow-security-analyst-ollama.json`](workflow-security-analyst-ollama.json). É o mesmo agente (mesmo prompt, memória, gatilhos, **mesmo id e nome**), só que com o nó **Ollama Chat Model** no lugar do OpenAI Chat Model. O orquestrador não precisa mudar nada.
+
+> ⚠️ Esta versão ainda **não foi testada** com o Ollama (ele não estava instalado no notebook de desenvolvimento). Depois de importar, rode o teste da seção 7.2.
+
+1. Instale o Ollama e baixe o modelo: `ollama pull llama3.2:3b`.
+2. Importe: `n8n import:workflow --input=workflow-security-analyst-ollama.json`. Como o id é o mesmo, ele **substitui** a versão do LM Studio, se ela já estiver nesse n8n.
+3. No nó **Ollama Chat Model**, crie a credencial **Ollama** com a Base URL `http://127.0.0.1:11434` (**sem** `/v1`).
+4. Confira as opções do nó: **Context Length = 8192**, **Num Predict = 1500**, **Temperature = 0.1**.
+5. Publique o workflow (**Publish**).
+
+**Por que o Context Length é crítico:** o padrão do Ollama é de 2048 ou 4096 tokens, dependendo da versão. Uma análise de código usa de 3.000 a 4.500 (prompt + código + memória + resposta). Quando não cabe, o Ollama **corta o começo sem avisar**, e o começo é o System Message. O agente esquece as regras e a persona, mas o n8n mostra tudo verde.
+
+## Exemplo de orquestração em fluxo fixo
+
+[`integracao/workflow-exemplo-orquestracao.json`](integracao/workflow-exemplo-orquestracao.json) mostra um jeito simples e confiável de o orquestrador chamar os agentes: um **fluxo fixo**, em que um nó chama cada agente em sequência, em vez de deixar um AI Agent "decidir" quando chamar (modelos de 3B erram muito no uso de ferramentas).
+
+```
+Chat ou Manual Trigger → Preparar briefing → Security Analyst → Juntar respostas
+```
+
+- **Preparar briefing:** guarda o texto do chat no campo `briefing`. Com o Manual Trigger, usa o briefing de exemplo das clínicas veterinárias.
+- **Security Analyst:** nó *Execute Workflow* que envia o briefing no campo `mensagem`.
+- **Juntar respostas:** monta o relatório em Markdown com o `output` de cada agente.
+- Uma nota amarela no próprio workflow explica como encaixar os outros 6 agentes: duplicar o nó, trocar o workflow e acrescentar a seção no relatório.
+
+Testado em 02/12/2026: sucesso em 132s, com o relatório montado. Para usar: `n8n import:workflow --input=integracao/workflow-exemplo-orquestracao.json`, depois abra o workflow e clique em **Execute workflow** ou use o chat.
+
 ## Problemas comuns
 
 ### AI Agent: `Cannot read properties of undefined (reading 'message')`
