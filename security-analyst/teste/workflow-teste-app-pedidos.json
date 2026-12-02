@@ -1,0 +1,79 @@
+{
+  "id": "CGtesteAppPedidos",
+  "name": "CodeGuardian AI - Teste Security Analyst com app_pedidos",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b1c0a6f0-0000-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SGyLFKuCUSlsz1eS"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "mensagem": "Analise a segurança do código abaixo.\n\n# Sistema de Pedidos e Estoque - API (versão de teste)\n# Linguagem: Python 3 + Flask + SQLite\n\nfrom flask import Flask, request, session, jsonify, render_template_string\nimport sqlite3\nimport logging\n\napp = Flask(__name__)\napp.secret_key = \"minha-chave-super-secreta-123\"\n\nDB_PATH = \"pedidos.db\"\nSENHA_ADMIN = \"admin@2024\"\nTOKEN_PAGAMENTO = \"sk_live_EXEMPLO_FICTICIO_0000000000\"\n\nlogging.basicConfig(filename=\"app.log\", level=logging.DEBUG)\n\n\ndef conectar():\n    return sqlite3.connect(DB_PATH)\n\n\n@app.route(\"/login\", methods=[\"POST\"])\ndef login():\n    usuario = request.form[\"usuario\"]\n    senha = request.form[\"senha\"]\n    logging.info(f\"Tentativa de login: usuario={usuario} senha={senha}\")\n\n    con = conectar()\n    sql = f\"SELECT id, nome, perfil FROM usuarios WHERE usuario = '{usuario}' AND senha = '{senha}'\"\n    resultado = con.execute(sql).fetchone()\n\n    if resultado:\n        session[\"usuario_id\"] = resultado[0]\n        session[\"perfil\"] = resultado[2]\n        return jsonify({\"mensagem\": f\"Bem-vindo, {resultado[1]}\"})\n    return jsonify({\"erro\": \"Usuário ou senha inválidos\"}), 401\n\n\n@app.route(\"/cadastro\", methods=[\"POST\"])\ndef cadastro():\n    dados = request.form\n    con = conectar()\n    con.execute(\n        \"INSERT INTO usuarios (usuario, senha, nome, cpf, cartao_credito, perfil) \"\n        \"VALUES (?, ?, ?, ?, ?, 'cliente')\",\n        (dados[\"usuario\"], dados[\"senha\"], dados[\"nome\"], dados[\"cpf\"], dados[\"cartao\"]),\n    )\n    con.commit()\n    logging.info(f\"Novo cliente: {dados['nome']} CPF {dados['cpf']} cartão {dados['cartao']}\")\n    return jsonify({\"mensagem\": \"Cadastro realizado\"})\n\n\n@app.route(\"/pedido/<int:pedido_id>\")\ndef ver_pedido(pedido_id):\n    con = conectar()\n    pedido = con.execute(\n        \"SELECT id, cliente_id, itens, valor_total, endereco FROM pedidos WHERE id = ?\",\n        (pedido_id,),\n    ).fetchone()\n    return jsonify(pedido)\n\n\n@app.route(\"/busca\")\ndef busca_produto():\n    termo = request.args.get(\"q\", \"\")\n    con = conectar()\n    produtos = con.execute(\n        f\"SELECT nome, preco, estoque FROM produtos WHERE nome LIKE '%{termo}%'\"\n    ).fetchall()\n    html = f\"<h2>Resultados para: {termo}</h2><ul>\"\n    for p in produtos:\n        html += f\"<li>{p[0]} - R$ {p[1]} ({p[2]} em estoque)</li>\"\n    html += \"</ul>\"\n    return render_template_string(html)\n\n\n@app.route(\"/admin/estoque\", methods=[\"POST\"])\ndef ajustar_estoque():\n    if request.args.get(\"admin\") == \"1\" or request.form.get(\"senha_admin\") == SENHA_ADMIN:\n        con = conectar()\n        con.execute(\n            \"UPDATE produtos SET estoque = ? WHERE id = ?\",\n            (request.form[\"quantidade\"], request.form[\"produto_id\"]),\n        )\n        con.commit()\n        return jsonify({\"mensagem\": \"Estoque atualizado\"})\n    return jsonify({\"erro\": \"Acesso negado\"}), 403\n\n\n@app.route(\"/admin/excluir_usuario/<int:usuario_id>\", methods=[\"GET\"])\ndef excluir_usuario(usuario_id):\n    con = conectar()\n    con.execute(f\"DELETE FROM usuarios WHERE id = {usuario_id}\")\n    con.commit()\n    return jsonify({\"mensagem\": \"Usuário excluído\"})\n\n\n@app.errorhandler(Exception)\ndef erro_geral(e):\n    import traceback\n    return jsonify({\"erro\": str(e), \"detalhes\": traceback.format_exc()}), 500\n\n\nif __name__ == \"__main__\":\n    app.run(host=\"0.0.0.0\", port=5000, debug=True)\n"
+          },
+          "matchingColumns": [
+            "mensagem"
+          ],
+          "schema": [
+            {
+              "id": "mensagem",
+              "displayName": "mensagem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "b1c0a6f0-0000-4000-8000-000000000002",
+      "name": "Chamar Security Analyst",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Chamar Security Analyst",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

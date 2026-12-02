@@ -69,9 +69,9 @@ O workflow **CodeGuardian AI - Security Analyst** tem 5 nós e **2 gatilhos**, q
 |---|---|
 | When chat message received | Gatilho 1: recebe mensagens pelo chat do n8n (testes manuais) |
 | When Executed by Another Workflow | Gatilho 2: recebe o campo de texto **`mensagem`** quando o Quality Orchestrator AI chama este agente como sub-workflow |
-| AI Agent | Agente com o System Message do [`PROMPT.md`](PROMPT.md) + "Responda sempre em português." Lê `chatInput` (chat) ou `mensagem` (orquestrador) e devolve a resposta no campo **`output`** |
-| OpenAI Chat Model | Conecta ao LM Studio (modelo `llama-3.2-3b-instruct`, temperatura 0.3, *Responses API* desligada) |
-| Simple Memory | Guarda as últimas 10 trocas de mensagens. No chat, usa a sessão do chat. Em cada chamada do orquestrador, abre uma sessão nova, para um briefing não se misturar com outro |
+| AI Agent | Agente com o System Message da **"Versão otimizada para modelos pequenos"** do [`PROMPT.md`](PROMPT.md). Lê `chatInput` (chat) ou `mensagem` (orquestrador) e devolve a resposta no campo **`output`** |
+| OpenAI Chat Model | Conecta ao LM Studio: modelo `llama-3.2-3b-instruct`, temperatura **0.1**, no máximo **1500 tokens** de resposta, *timeout* de 10 minutos, *Responses API* desligada |
+| Simple Memory | Guarda as últimas **4** trocas de mensagens. No chat, usa a sessão do chat. Em cada chamada do orquestrador, abre uma sessão nova, para um briefing não se misturar com outro |
 
 > O arquivo não contém credencial. Ela é criada à parte na seção 6.
 
@@ -93,7 +93,7 @@ Acesse **http://localhost:5678**. No primeiro acesso, crie a conta de dono (owne
    - **API Key:** `lm-studio` (é um valor qualquer, porque o LM Studio não confere a chave)
    - **Base URL:** `http://127.0.0.1:1234/v1` ⚠️ **com o `/v1` no final**
 4. Clique em **Save** e confira se aparece "Connection tested successfully".
-5. Confira no nó: **Model** = `llama-3.2-3b-instruct` (By ID), **Use Responses API** = desligado, **Sampling Temperature** = 0.3.
+5. Confira no nó: **Model** = `llama-3.2-3b-instruct` (By ID), **Use Responses API** = desligado, **Sampling Temperature** = 0.1, **Maximum Number of Tokens** = 1500, **Timeout** = 600000.
 6. Salve o workflow (Ctrl+S).
 7. Clique em **Publish**, no canto superior direito, até aparecer **● Published**. No n8n 2.x, **outro workflow só consegue chamar este depois de publicado**. O chat de teste funciona mesmo sem publicar. Pela linha de comando: `n8n publish:workflow --id=SGyLFKuCUSlsz1eS`.
 
@@ -145,6 +145,45 @@ Este teste simula o Quality Orchestrator AI chamando o Security Analyst:
 4. Clique em **Execute workflow**. Depois de 1 a 3 minutos, o nó devolve um item com o campo **`output`**, que é a resposta do agente.
 
 Resultado do teste em 30/11/2026: sucesso em 155s. O gatilho recebeu só o campo `mensagem`, a memória começou vazia (sessão nova) e a resposta voltou no campo `output`.
+
+### 7.2 Como testar o agente com o `app_pedidos.py`
+
+A pasta [`teste/`](teste/) tem um código de teste com **14 falhas de segurança plantadas**:
+
+| Arquivo | Para que serve |
+|---|---|
+| [`teste/app_pedidos.py`](teste/app_pedidos.py) | API de pedidos (Python + Flask) com as falhas. **É o que vai para o agente** |
+| [`teste/GABARITO.md`](teste/GABARITO.md) | Lista das 14 falhas, onde estão e o nível esperado. **Nunca envie ao agente**: é só para você conferir |
+| [`teste/workflow-teste-app-pedidos.json`](teste/workflow-teste-app-pedidos.json) | Workflow pronto (**Manual Trigger → Execute Workflow**) que manda o `app_pedidos.py` no campo `mensagem`, como o orquestrador faria |
+| [`teste/RESULTADOS.md`](teste/RESULTADOS.md) | Respostas obtidas antes e depois do ajuste do prompt (02/12/2026) |
+
+**Opção A: pelo workflow de teste (recomendado, simula o orquestrador)**
+1. Importe: `n8n import:workflow --input=teste/workflow-teste-app-pedidos.json`.
+2. Confira se o Security Analyst está **Published** (seção 6, item 7).
+3. Abra **CodeGuardian AI - Teste Security Analyst com app_pedidos** e clique em **Execute workflow**.
+4. Espere de 2 a 5 minutos e abra a saída do nó **Chamar Security Analyst**. A resposta está no campo `output`.
+
+**Opção B: pelo chat**
+1. Abra o chat do Security Analyst numa **conversa nova**, sem mensagens anteriores, porque a memória mistura a conversa antiga com a análise (veja *Problemas comuns*).
+2. Escreva "Analise a segurança do código abaixo." e cole o conteúdo do `app_pedidos.py` logo depois.
+
+**Como conferir com o gabarito**
+
+Abra o `GABARITO.md` e marque cada falha que o agente citou **no lugar certo** (rota ou função). Confira também:
+- se a resposta veio nos 5 blocos, com IDs `SEC-01`... e níveis CRÍTICO/ALTO/MÉDIO/BAIXO;
+- se ele **não escreveu código**;
+- se a injeção de SQL apareceu em `/login` ou `/busca` (no `/cadastro` não há injeção, porque a consulta usa `?`).
+
+Resultados de 02/12/2026 com o `llama-3.2-3b-instruct`:
+
+| Prompt | Falhas certas (de 14) | 5 blocos e IDs SEC | Escreveu código | Tempo |
+|---|---|---|---|---|
+| Original (chat com memória antiga) | ~3, sem a injeção de SQL | ❌ | ✅ sim, repetindo a injeção de SQL | 2min50s |
+| Original (direto no LM Studio, sem memória) | ~3 | ❌ | não | 191s |
+| Otimizado, direto no LM Studio | **9** | ✅ | não | 195s |
+| Otimizado, pelo n8n (workflow de teste) | **5 a 6** | ✅ | não | 149s |
+
+Com o mesmo prompt, o modelo de 3B **varia de uma execução para outra** (de 5 a 9 falhas). Os detalhes estão em [`teste/RESULTADOS.md`](teste/RESULTADOS.md) e na pergunta 3 do [`CURIOSIDADES.md`](CURIOSIDADES.md).
 
 ---
 
@@ -252,7 +291,10 @@ Em algumas máquinas, `localhost` é resolvido para IPv6 (`::1`) e o LM Studio e
 Modelos locais são lentos em notebook. Feche outros programas pesados. No LM Studio, ative a GPU (*GPU offload*) se houver placa de vídeo. Se a resposta sair cortada, aumente o *Context Length* do modelo (ex.: 8192).
 
 ### O agente responde em inglês ou sai do formato
-Isso é limitação do modelo pequeno. Confira se o System Message termina com "Responda sempre em português." e se a temperatura está em 0.3. Repetir a pergunta ou usar um modelo maior costuma resolver.
+Isso é limitação do modelo pequeno. Confira se o System Message é a "Versão otimizada para modelos pequenos" do `PROMPT.md` e se a temperatura está em 0.1. Repetir a pergunta ou usar um modelo maior costuma resolver.
+
+### O agente começa com "Olá!", fica informal ou escreve código
+Geralmente a **memória misturou uma conversa antiga**. Se o chat começou com um "olá" e o agente respondeu de forma informal, essa troca vai junto para o modelo na mensagem seguinte, e um modelo pequeno imita o tom dela. Para cada análise nova, abra uma **conversa nova** no chat ou use o workflow de teste (seção 7.2), que sempre começa com a memória vazia. Confira também se o System Message é a versão otimizada, que proíbe código já na primeira regra.
 
 ### `sqlite3` / "Could not locate the bindings file" ao iniciar o n8n
 Os scripts de instalação foram bloqueados pelo npm. Reinstale com `--allow-scripts` (veja a seção 3).

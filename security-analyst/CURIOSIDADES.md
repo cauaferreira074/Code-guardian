@@ -24,6 +24,34 @@ Regra geral sugerida para o orquestrador: risco CRÍTICO ou ALTO não é negoci�
 
 > Cada membro responde por seu agente. Esta seção cobre só o Security Analyst.
 
+### Teste prático: o que aconteceu com o agente "mal configurado para o modelo"
+Em 02/12/2026 testamos o agente com o `teste/app_pedidos.py`, uma API com **14 falhas de segurança plantadas** (lista em `teste/GABARITO.md`, que nunca foi enviada ao modelo). O modelo foi sempre o mesmo, o `llama-3.2-3b-instruct`.
+
+**Antes do ajuste** (prompt completo, temperatura 0.3, chat com um "olá" anterior na memória), o agente mostrou na prática vários riscos desta lista:
+- Achou só **~3 das 14 falhas** e **não achou a injeção de SQL**, a mais grave.
+- **Escreveu código**, o que o prompt proíbe, e o "código corrigido" **repetia a injeção de SQL**. Quem copiasse a sugestão continuaria vulnerável. É o risco "sem a regra 'não escreve código'" acontecendo, só que pior: a regra existia, mas o modelo não a obedeceu.
+- Ignorou o formato de 5 blocos, os IDs `SEC-01` e os níveis, então o Metrics Agent não teria como consolidar.
+- Começou com "Olá!" e tom informal, fora da persona Rafael Duarte, porque copiou o tom da conversa anterior guardada na memória.
+
+**Depois do ajuste** (prompt otimizado para modelo pequeno, com as regras no começo e repetidas no fim, checklist de 14 itens e exemplo de um item; temperatura 0.1; memória menor; teste com a memória vazia):
+
+| Critério | Antes | Depois |
+|---|---|---|
+| Falhas certas, de 14 | ~3 | **9** direto no LM Studio · **5 a 6** pelo n8n |
+| Injeção de SQL | não achou | achou, mas nem sempre na rota certa |
+| Escreveu código | sim | **não** |
+| 5 blocos, IDs SEC e níveis | não | **sim** |
+| Persona e tom formal | não | **sim** |
+| Tempo | 2min50s | 2min30s a 3min15s |
+
+**Lições:**
+- **Uma regra no prompt não garante o comportamento.** O agente "mal configurado" não precisa de uma regra faltando: basta o prompt não caber no que o modelo consegue seguir. O prompt precisa ser escrito **para o modelo que vai rodar**.
+- **Memória também configura o agente.** Uma conversa antiga ("olá") mudou o tom e o formato da análise seguinte. Por isso cada chamada do orquestrador usa uma sessão nova.
+- **Com 3B, as regras de comportamento ficaram estáveis, mas a profundidade da análise não.** O mesmo prompt achou de 5 a 9 falhas em execuções diferentes, e falhas que exigem entender a lógica (uma rota de admin sem nenhuma checagem, erro interno exposto, validação de entrada) quase sempre escaparam. Um modelo maior (7B a 8B ou mais) tende a achar mais falhas, com mais consistência e no lugar certo, mas é mais lento e pede mais memória. A troca fica para quando soubermos a configuração da máquina central.
+- **Para o orquestrador:** como o resultado varia, vale tratar a análise de código do Security Analyst como **ponto de partida**, não como auditoria completa, e registrar no relatório final que ela foi feita por um modelo pequeno.
+
+Respostas completas e conferência item por item: [`teste/RESULTADOS.md`](teste/RESULTADOS.md).
+
 ## 4. Melhorias para a coordenação multiagente
 - Matriz de risco única (probabilidade × impacto), que dá uma linguagem comum para o orquestrador decidir conflitos.
 - IDs padronizados (SEC-01...) com critério de verificação, que permitem ao Metrics Agent medir o que foi atendido.

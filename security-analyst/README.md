@@ -82,6 +82,8 @@ Toda resposta segue 5 blocos fixos para facilitar a consolidação pelo Metrics 
 - [`COMO-RODAR.md`](COMO-RODAR.md): passo a passo para instalar e rodar (LM Studio, Node.js, n8n, importação, credencial, publicação, testes), seção **"Migrar para a máquina central"** e seção **"Problemas comuns"**
 - [`evidencias/`](evidencias/): prints numerados do agente funcionando (veja a seção 7)
   - `01-lmstudio-running.png` · `02-workflow-n8n.png` · `03-credencial-n8n.png` · `04-resposta-agente.png` · `05-teste-memoria.png` · `06-executions.png` · `07-chat-workflow-final.png`
+- [`teste/`](teste/): teste de qualidade do agente com código que tem 14 falhas plantadas (veja `COMO-RODAR.md`, seção 7.2)
+  - `app_pedidos.py`: código enviado ao agente · `GABARITO.md`: as 14 falhas (**não enviar ao agente**) · `workflow-teste-app-pedidos.json`: workflow que envia o código pelo campo `mensagem` · `RESULTADOS.md`: respostas antes e depois do ajuste do prompt
 
 ## 7. Evidências de funcionamento
 
