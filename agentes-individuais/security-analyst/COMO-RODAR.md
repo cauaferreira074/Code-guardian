@@ -135,17 +135,6 @@ Acesse **http://localhost:5678**. No primeiro acesso, crie a conta de dono (owne
 
 > O modelo de 3B parâmetros é pequeno. A resposta pode ser menos completa que a "resposta esperada" do `EXEMPLO-INTERACAO.md`. Um modelo maior, como o `llama-3.1-8b-instruct`, melhora a qualidade, mas fica mais lento num notebook de 16 GB.
 
-### 7.1 Testar o gatilho do orquestrador (sub-workflow)
-
-Este teste simula o Quality Orchestrator AI chamando o Security Analyst:
-
-1. Confira se o workflow está **Published** (seção 6, item 7).
-2. Crie um workflow novo com dois nós: **Manual Trigger** → **Execute Workflow** (*Execute Sub-workflow*).
-3. No **Execute Workflow**: *Source* = **Database**, *Workflow* = **CodeGuardian AI - Security Analyst** (From list). Em *Workflow Inputs*, preencha **`mensagem`** com o texto do briefing.
-4. Clique em **Execute workflow**. Depois de 1 a 3 minutos, o nó devolve um item com o campo **`output`**, que é a resposta do agente.
-
-Resultado do teste em 30/11/2026: sucesso em 155s. O gatilho recebeu só o campo `mensagem`, a memória começou vazia (sessão nova) e a resposta voltou no campo `output`.
-
 ### 7.2 Como testar o agente com o `app_pedidos.py`
 
 A pasta [`teste/`](teste/) tem um código de teste com **14 falhas de segurança plantadas**:
@@ -186,97 +175,6 @@ Resultados de 02/12/2026 com o `llama-3.2-3b-instruct`:
 Com o mesmo prompt, o modelo de 3B **varia de uma execução para outra** (de 5 a 9 falhas). Os detalhes estão em [`teste/RESULTADOS.md`](teste/RESULTADOS.md) e na pergunta 3 do [`CURIOSIDADES.md`](CURIOSIDADES.md).
 
 ---
-
-## Migrar para a máquina central
-
-Checklist para levar o Security Analyst do notebook para a máquina central da equipe.
-
-### 1. Conferir as versões
-```powershell
-node -v          # 20 ou superior (testado com 24)
-n8n --version    # testado com 2.49.x
-```
-O workflow usa nós do **n8n 2.x** (AI Agent v3.1, Chat Trigger v1.5, OpenAI Chat Model v1.3). Em n8n 1.x a importação falha ou os nós aparecem com "?". Se a máquina central estiver em outra versão principal (ex.: n8n 3.0), abra *Settings → Migration Report* antes de importar e teste tudo de novo.
-
-### 2. LM Studio e modelo
-1. Instale o LM Studio e baixe o modelo **`llama-3.2-3b-instruct`** (seção 1).
-2. Em **Developer → Local Server**, carregue o modelo (*READY*) e ligue o servidor (*Running*).
-3. Teste: `curl.exe http://127.0.0.1:1234/v1/models` deve listar `llama-3.2-3b-instruct`.
-
-> Se o LM Studio rodar em **outro computador** da rede, troque `127.0.0.1` pelo IP dessa máquina na Base URL e ative *Serve on Local Network* nas configurações do servidor do LM Studio.
-
-### 3. Exportar do notebook (só quando houver mudança)
-O arquivo `workflow-security-analyst.json` desta pasta já é a versão final. Se o workflow mudar no n8n, exporte de novo:
-```powershell
-n8n export:workflow --id=SGyLFKuCUSlsz1eS --output=workflow-security-analyst.json
-```
-Depois, **apague do arquivo** o bloco `"credentials"` do nó OpenAI Chat Model e o bloco `"shared"`, que traz o nome e o e-mail do dono, antes de enviar ao repositório.
-
-### 4. Importar na máquina central
-Dentro da pasta `security-analyst` do repositório:
-```powershell
-n8n import:workflow --input=workflow-security-analyst.json
-```
-O arquivo carrega o id `SGyLFKuCUSlsz1eS`. Na máquina central o workflow fica com o mesmo id, e importar de novo **atualiza** o workflow em vez de duplicar.
-
-### 5. Recriar a credencial
-Credenciais **não** vão no arquivo. Na máquina central, crie a credencial (seção 6):
-- **Tipo:** OpenAI API, nome sugerido **OpenAI account**
-- **API Key:** `lm-studio`
-- **Base URL:** `http://127.0.0.1:1234/v1` (com o `/v1`)
-
-Selecione a credencial no nó **OpenAI Chat Model**, salve e clique em **Publish**.
-
-### 6. Como o orquestrador chama este agente
-No workflow do **Quality Orchestrator AI**, use o nó **Execute Workflow** (ou a ferramenta **Call n8n Workflow Tool**, se o orquestrador for um AI Agent):
-
-| Campo | Valor |
-|---|---|
-| Source | Database |
-| Workflow | **CodeGuardian AI - Security Analyst** (id `SGyLFKuCUSlsz1eS`) |
-| Entrada | **`mensagem`** (texto): o briefing ou a pergunta para o Security Analyst |
-| Saída | **`output`** (texto): a resposta nos 5 blocos (Leitura do contexto, Riscos e controles, Pontos para outros agentes, LGPD, Perguntas em aberto) |
-| Wait for sub-workflow completion | ligado (a resposta leva de 1 a 3 minutos com o modelo de 3B) |
-
-Exemplo do conteúdo de `mensagem`: o bloco "Mensagem do Quality Orchestrator AI" do [`EXEMPLO-INTERACAO.md`](EXEMPLO-INTERACAO.md).
-
-> Os dois workflows precisam ser do **mesmo dono** na máquina central. A configuração *This workflow can be called by* = *workflows from the same owner* bloqueia chamadas de fora.
-
-### 7. Teste final na máquina central
-- [ ] Chat do n8n responde (seção 7)
-- [ ] Chamada pelo orquestrador ou pelo workflow de teste devolve `output` (seção 7.1)
-- [ ] Aba Executions sem erros
-
----
-
-## Rodar com Ollama (em vez do LM Studio)
-
-Se o grupo escolher o Ollama na máquina central, use [`workflow-security-analyst-ollama.json`](workflow-security-analyst-ollama.json). É o mesmo agente (mesmo prompt, memória, gatilhos, **mesmo id e nome**), só que com o nó **Ollama Chat Model** no lugar do OpenAI Chat Model. O orquestrador não precisa mudar nada.
-
-> ⚠️ Esta versão ainda **não foi testada** com o Ollama (ele não estava instalado no notebook de desenvolvimento). Depois de importar, rode o teste da seção 7.2.
-
-1. Instale o Ollama e baixe o modelo: `ollama pull llama3.2:3b`.
-2. Importe: `n8n import:workflow --input=workflow-security-analyst-ollama.json`. Como o id é o mesmo, ele **substitui** a versão do LM Studio, se ela já estiver nesse n8n.
-3. No nó **Ollama Chat Model**, crie a credencial **Ollama** com a Base URL `http://127.0.0.1:11434` (**sem** `/v1`).
-4. Confira as opções do nó: **Context Length = 8192**, **Num Predict = 1500**, **Temperature = 0.1**.
-5. Publique o workflow (**Publish**).
-
-**Por que o Context Length é crítico:** o padrão do Ollama é de 2048 ou 4096 tokens, dependendo da versão. Uma análise de código usa de 3.000 a 4.500 (prompt + código + memória + resposta). Quando não cabe, o Ollama **corta o começo sem avisar**, e o começo é o System Message. O agente esquece as regras e a persona, mas o n8n mostra tudo verde.
-
-## Exemplo de orquestração em fluxo fixo
-
-[`integracao/workflow-exemplo-orquestracao.json`](integracao/workflow-exemplo-orquestracao.json) mostra um jeito simples e confiável de o orquestrador chamar os agentes: um **fluxo fixo**, em que um nó chama cada agente em sequência, em vez de deixar um AI Agent "decidir" quando chamar (modelos de 3B erram muito no uso de ferramentas).
-
-```
-Chat ou Manual Trigger → Preparar briefing → Security Analyst → Juntar respostas
-```
-
-- **Preparar briefing:** guarda o texto do chat no campo `briefing`. Com o Manual Trigger, usa o briefing de exemplo das clínicas veterinárias.
-- **Security Analyst:** nó *Execute Workflow* que envia o briefing no campo `mensagem`.
-- **Juntar respostas:** monta o relatório em Markdown com o `output` de cada agente.
-- Uma nota amarela no próprio workflow explica como encaixar os outros 6 agentes: duplicar o nó, trocar o workflow e acrescentar a seção no relatório.
-
-Testado em 02/12/2026: sucesso em 132s, com o relatório montado. Para usar: `n8n import:workflow --input=integracao/workflow-exemplo-orquestracao.json`, depois abra o workflow e clique em **Execute workflow** ou use o chat.
 
 ## Problemas comuns
 

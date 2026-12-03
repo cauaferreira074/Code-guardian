@@ -81,11 +81,9 @@ Toda resposta segue 5 blocos fixos para facilitar a consolidação pelo Metrics 
 - [`CURIOSIDADES.md`](CURIOSIDADES.md): respostas às perguntas de reflexão (parte deste agente)
 - [`README.md`](README.md): este documento (ficha, escopo, formato de saída, matriz de risco, métricas e evidências)
 - [`workflow-security-analyst.json`](workflow-security-analyst.json): workflow final do n8n, **sem credenciais**. Tem 2 gatilhos: o chat, para testes, e *When Executed by Another Workflow*, que recebe o campo **`mensagem`** do Quality Orchestrator AI. Os dois levam ao AI Agent (OpenAI Chat Model apontando para o LM Studio + Simple Memory), que devolve a resposta no campo **`output`**
-- [`COMO-RODAR.md`](COMO-RODAR.md): passo a passo para instalar e rodar (LM Studio, Node.js, n8n, importação, credencial, publicação, testes), seção **"Migrar para a máquina central"** e seção **"Problemas comuns"**
+- [`COMO-RODAR.md`](COMO-RODAR.md): passo a passo para instalar e rodar (LM Studio, Node.js, n8n, importação, credencial, publicação, testes) e seção **"Problemas comuns"**
 - [`evidencias/`](evidencias/): prints numerados do agente funcionando (veja a seção 7)
   - `01-lmstudio-running.png` · `02-workflow-n8n.png` · `03-credencial-n8n.png` · `04-resposta-agente.png` · `05-teste-memoria.png` · `06-executions.png` · `07-chat-workflow-final.png`
-- [`workflow-security-analyst-ollama.json`](workflow-security-analyst-ollama.json): o mesmo workflow para rodar no **Ollama** (`llama3.2:3b`, Context Length 8192), **sem credenciais** e ainda não testado (veja `COMO-RODAR.md`, "Rodar com Ollama")
-- [`integracao/workflow-exemplo-orquestracao.json`](integracao/workflow-exemplo-orquestracao.json): exemplo de orquestração em fluxo fixo (briefing → Security Analyst → relatório), base para encaixar os outros agentes
 - [`teste/`](teste/): teste de qualidade do agente com código que tem 14 falhas plantadas (veja `COMO-RODAR.md`, seção 7.2)
   - `app_pedidos.py`: código enviado ao agente · `GABARITO.md`: as 14 falhas (**não enviar ao agente**) · `workflow-teste-app-pedidos.json`: workflow que envia o código pelo campo `mensagem` · `RESULTADOS.md`: respostas antes e depois do ajuste do prompt
 
@@ -120,5 +118,3 @@ Testes feitos em 30/11/2026 no n8n 2.49 com o modelo local `llama-3.2-3b-instruc
 **07. Chat no workflow final:** com os 2 gatilhos, o chat continua respondendo e lembrando a mensagem anterior (painel do Simple Memory à direita).
 
 ![07 - Chat no workflow final](evidencias/07-chat-workflow-final.png)
-
-**Teste da chamada pelo orquestrador (sub-workflow):** um workflow de teste chamou o Security Analyst com o campo `mensagem` e recebeu a análise completa no campo `output`, em 155s (execução *integrated* com sucesso). Detalhes em `COMO-RODAR.md`, seção 7.1.

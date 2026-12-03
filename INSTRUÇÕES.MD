@@ -656,14 +656,13 @@ Recebe o conteúdo de `relatorio_base`, produzido pelo Code Node.
 6. Prioridades de melhoria.
 7. Limitações da avaliação.
 8. Conclusão.
+9. Proposta de software.
 
-### Inconsistência que precisa ser corrigida
+### Seção 9: Proposta de software
 
-O prompt de entrada do agente solicita uma seção adicional chamada `9. Proposta de software`, enquanto o System Message determina que o relatório tenha somente oito seções.
+O prompt de entrada do agente pede a seção `9. Proposta de software`, mas o System Message define só oito seções.
 
-As duas instruções entram em conflito.
-
-Para manter a estrutura de oito seções definida no System Message, a instrução adicional precisa ser removida ou incorporada corretamente ao formato acordado.
+A seção 9 deve ser mantida, porque a proposta de software é o produto final pedido no projeto. Na [execução registrada](evidencias/relatorio-final.md), o relatório saiu com as nove seções. Para acabar com a contradição, falta atualizar o System Message.
 
 ### Conexão
 
@@ -849,7 +848,7 @@ Objetivo: verificar a consolidação textual.
 Procedimento:
 
 1. Executar o Metrics & Reporting Agent.
-2. Conferir as oito seções.
+2. Conferir as nove seções.
 3. Verificar se os números correspondem aos indicadores.
 4. Conferir a preservação dos IDs.
 5. Verificar se não foram inventados resultados.
@@ -894,7 +893,7 @@ A estrutura foi organizada para atender ao fluxo multiagente, mas alguns pontos 
 
 | Identificação | Problema | Ação necessária |
 |---|---|---|
-| WF-01 | Inconsistência entre oito e nove seções do relatório. | Padronizar o prompt do Metrics & Reporting. |
+| WF-01 | Inconsistência entre oito e nove seções do relatório. | Atualizar o System Message do Metrics & Reporting para nove seções. |
 | WF-02 | Código identifica temas repetidos, mas não elimina duplicidades. | Implementar deduplicação com rastreabilidade. |
 | WF-03 | Classificações dos agentes podem apresentar diferenças de nomenclatura. | Padronizar os valores aceitos. |
 | WF-04 | Upload habilitado sem comprovação de extração de todos os formatos. | Testar e validar leitura de arquivos. |

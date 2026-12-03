@@ -47,7 +47,7 @@ Em 02/12/2026 testamos o agente com o `teste/app_pedidos.py`, uma API com **14 f
 **Lições:**
 - **Uma regra no prompt não garante o comportamento.** O agente "mal configurado" não precisa de uma regra faltando: basta o prompt não caber no que o modelo consegue seguir. O prompt precisa ser escrito **para o modelo que vai rodar**.
 - **Memória também configura o agente.** Uma conversa antiga ("olá") mudou o tom e o formato da análise seguinte. Por isso cada chamada do orquestrador usa uma sessão nova.
-- **Com 3B, as regras de comportamento ficaram estáveis, mas a profundidade da análise não.** O mesmo prompt achou de 5 a 9 falhas em execuções diferentes, e falhas que exigem entender a lógica (uma rota de admin sem nenhuma checagem, erro interno exposto, validação de entrada) quase sempre escaparam. Um modelo maior (7B a 8B ou mais) tende a achar mais falhas, com mais consistência e no lugar certo, mas é mais lento e pede mais memória. A troca fica para quando soubermos a configuração da máquina central.
+- **Com 3B, as regras de comportamento ficaram estáveis, mas a profundidade da análise não.** O mesmo prompt achou de 5 a 9 falhas em execuções diferentes, e falhas que exigem entender a lógica (uma rota de admin sem nenhuma checagem, erro interno exposto, validação de entrada) quase sempre escaparam. Um modelo maior (7B a 8B ou mais) tende a achar mais falhas, com mais consistência e no lugar certo, mas é mais lento e pede mais memória.
 - **Para o orquestrador:** como o resultado varia, vale tratar a análise de código do Security Analyst como **ponto de partida**, não como auditoria completa, e registrar no relatório final que ela foi feita por um modelo pequeno.
 
 Respostas completas e conferência item por item: [`teste/RESULTADOS.md`](teste/RESULTADOS.md).
@@ -61,27 +61,5 @@ Respostas completas e conferência item por item: [`teste/RESULTADOS.md`](teste/
 ### O que aprendemos ao colocar o agente para rodar no n8n
 - **Um erro "silencioso" quebra a cadeia inteira.** O agente falhava com `Cannot read properties of undefined (reading 'message')`. A causa era só o endereço do LM Studio sem o final `/v1` na credencial. O servidor respondia "ok" com uma resposta vazia, o nó do modelo ficava verde e o erro só aparecia no agente. Num sistema multiagente, esse tipo de falha se espalha: o orquestrador receberia uma resposta vazia e o Metrics Agent consolidaria um relatório sem a parte de segurança. **Melhoria:** o orquestrador deve tratar resposta vazia, ou fora do formato de 5 blocos, como **erro** e pedir de novo, em vez de seguir em frente.
 - **Diagnosticar por camadas economiza tempo.** Testamos primeiro o LM Studio sozinho (`curl`), depois o cliente que o n8n usa, e por último o workflow. Isso mostrou que o problema estava na configuração, não no modelo nem no prompt. **Melhoria:** cada membro documenta no seu `COMO-RODAR.md` um teste rápido de cada camada (modelo, credencial, workflow).
-- **Configuração fica fora do arquivo do workflow.** O JSON do workflow vai para o repositório sem credenciais. Endereço e chave são recriados em cada máquina. Isso evita vazar segredos, mas exige um checklist de migração. Foi o que fizemos na seção "Migrar para a máquina central".
+- **Configuração fica fora do arquivo do workflow.** O JSON do workflow vai para o repositório sem credenciais. Endereço e chave são recriados em cada máquina. Isso evita vazar segredos, mas exige um checklist de migração.
 - **Modelo pequeno segue a ideia, não o detalhe.** O `llama-3.2-3b-instruct` respondeu dentro do papel, mas pulou regras de formato (nível do risco, ordem dos blocos). **Melhoria:** o orquestrador valida o formato da resposta e o Metrics Agent registra quando um agente não cumpriu o esqueleto.
-
-### Padronização proposta: todo agente é um "sub-workflow com entrada `mensagem`"
-Para o Quality Orchestrator AI chamar os 7 agentes do mesmo jeito, propomos que **todos** sigam o mesmo contrato:
-
-| Item | Padrão |
-|---|---|
-| Gatilho | **When Executed by Another Workflow**, com **um campo de texto `mensagem`** |
-| Gatilho extra (opcional) | **When chat message received**, para testes manuais pelo chat do n8n |
-| Prompt do AI Agent | `{{ $json.chatInput \|\| $json.mensagem }}`, que funciona com os dois gatilhos |
-| Saída | Campo **`output`** com o texto no esqueleto de 5 blocos e IDs com o prefixo do agente |
-| Memória | Sessão nova por chamada do orquestrador, para um briefing não contaminar o outro. O contexto necessário vai dentro da `mensagem` |
-| Nome do workflow | `CodeGuardian AI - <Nome do Agente>` |
-| Publicação | Workflow **publicado** (no n8n 2.x, sub-workflow não publicado não pode ser chamado) |
-| Credencial | Mesma credencial do LM Studio em todos (`Base URL` com `/v1`), recriada na máquina central e nunca salva no repositório |
-
-Vantagens:
-- O orquestrador chama qualquer agente com o mesmo nó, ou a mesma ferramenta *Call n8n Workflow Tool*, mudando só o nome do workflow.
-- Dá para trocar, testar ou corrigir um agente sem mexer nos outros.
-- Cada agente pode ser testado isoladamente pelo chat.
-- A migração para a máquina central vira um procedimento único para todos: importar o JSON, recriar a credencial e publicar.
-
-O Security Analyst já segue esse contrato. O workflow `CodeGuardian AI - Security Analyst` recebe `mensagem` e devolve `output`, e foi testado com sucesso em 30/11/2026 (veja [`COMO-RODAR.md`](COMO-RODAR.md#migrar-para-a-máquina-central)).
