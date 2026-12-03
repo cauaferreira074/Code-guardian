@@ -1,0 +1,36 @@
+{
+  "agente": "Code Practices Advisor",
+  "tipo_no_n8n": "@n8n/n8n-nodes-langchain.agent",
+  "versao_no": 3.1,
+  "tipo_de_prompt": "define",
+  "outras_opcoes_do_agente": {},
+  "modelo": {
+    "no": "LM Studio Model3",
+    "tipo": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+    "model_id": "meta-llama-3.1-8b-instruct",
+    "temperature": 0.2,
+    "maxTokens": 3000,
+    "timeout_ms": 600000,
+    "credencial": {
+      "id": "C4Vk197MYfQEuFL3",
+      "name": "OpenAI account"
+    }
+  },
+  "retry": {
+    "retryOnFail": true,
+    "maxTries": 2,
+    "waitBetweenTries_ms": 3000
+  },
+  "fluxo": {
+    "recebe_de": [
+      "Quality Orchestrator"
+    ],
+    "envia_para": [
+      "Aguardar especialistas"
+    ]
+  },
+  "posicao_no_canvas": [
+    1312,
+    960
+  ]
+}
