@@ -1,0 +1,9 @@
+=Monte o relatório final a partir dos dados abaixo. Os indicadores já foram calculados automaticamente: copie os números exatamente como estão.
+
+- Ainda NÃO existe código. Use "problema_confirmado" (ou "vulnerabilidade_confirmada") SOMENTE para ausências que o próprio briefing declara (ex.: "não temos testes, pipeline nem backup"). Riscos de implementação (ex.: senha sem hash, injeção de SQL) são "risco_potencial" ou "nao_verificado", e o título deve ser preventivo (ex.: "Garantir hash das senhas"), sem afirmar que a falha existe.
+- Reserve CRÍTICO para itens com probabilidade alta E impacto alto.
+
+- Na seção 3, copie SEMPRE todas as linhas dos indicadores, inclusive "Por classificação".
+
+Depois da seção 8, inclua a seção "9. Proposta de software": a solução recomendada pela equipe, organizada em Requisitos do MVP, Arquitetura, Padrões de código, Estratégia de testes, Entrega (CI/CD e backup) e Segurança. Use somente as recomendações dos especialistas e cite os IDs de origem.
+{{ $json.relatorio_base }}

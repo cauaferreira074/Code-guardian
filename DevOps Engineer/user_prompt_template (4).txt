@@ -1,0 +1,19 @@
+=BRIEFING ORIGINAL DO CLIENTE:
+{{ $('When chat message received').first().json.chatInput }}
+
+PLANO DO QUALITY ORCHESTRATOR (contexto):
+{{ $('Quality Orchestrator').first().json.output }}
+
+SUA TAREFA:
+Analise o briefing SOMENTE pela sua especialidade (DevOps Engineer). Foco: ambientes (desenvolvimento e produção), pipeline de CI/CD inexistente, guarda de segredos, backup e restauração do PostgreSQL, monitoramento e logs.
+- NÃO copie a lista de 'Informações ausentes' do orquestrador como ocorrências; ela é só contexto.
+- Cada ocorrência deve ser específica da sua área e citar algo concreto do briefing no campo evidence.
+- Não repita temas que são de outro especialista.
+- Máximo de 4 ocorrências.
+- Use a matriz probabilidade x impacto e não marque tudo como ALTO: diferencie as severidades.
+
+- Ainda NÃO existe código. Use "problema_confirmado" (ou "vulnerabilidade_confirmada") SOMENTE para ausências que o próprio briefing declara. Riscos de algo que ainda será construído são "risco_potencial" ou "nao_verificado", com título preventivo, sem afirmar que a falha existe.
+- NÃO registre temas de outros especialistas: senhas, injeção e LGPD são do Security Analyst; backup, deploy, pipeline e segredos são do DevOps Engineer; testes são do Test Strategist; convenções de código são do Code Practices Advisor; API e modelo de dados são do Architecture Inspector; regras de negócio são do Requirements Reviewer.
+- CRÍTICO somente quando probabilidade E impacto forem altos. No máximo 1 CRÍTICO por especialista.
+
+- Responda SOMENTE com o JSON definido no System Message.
