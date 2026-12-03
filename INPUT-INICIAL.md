@@ -5,15 +5,11 @@ Texto enviado no chat do n8n para iniciar a análise:
 ```text
 Queremos um sistema web de gerenciamento de tarefas para equipes pequenas.
 
-- Front-end em React e back-end em Node.js, com banco PostgreSQL.
-- Os usuários fazem login com e-mail e senha e veem apenas as próprias tarefas.
-- Cada tarefa tem título, descrição, prazo e status:
-  pendente, em andamento ou concluída.
-- Equipe de 3 desenvolvedores.
-- Prazo de 2 meses para o MVP.
-- Ainda não temos código, testes, pipeline de deploy nem política de backup definidos.
-
-Avaliem a qualidade e os riscos deste projeto antes do início do desenvolvimento.
+Front-end em React e back-end em Node.js, com banco PostgreSQL.
+Os usuários fazem login com e-mail e senha e veem apenas as próprias tarefas.
+Cada tarefa tem título, descrição, prazo e status (pendente, em andamento, concluída).
+Equipe de 3 desenvolvedores, prazo de 2 meses para o MVP.
+Ainda não temos código, testes, pipeline de deploy nem política de backup definidos. Avaliem a qualidade e os riscos deste projeto antes do início do desenvolvimento.
 ```
 
 ## Por que este briefing
