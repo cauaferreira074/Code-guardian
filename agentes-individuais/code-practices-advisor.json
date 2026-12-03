@@ -1,0 +1,93 @@
+{
+  "name": "CodeGuardian AI - Code Practices Advisor (individual)",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "responseMode": "lastNode"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e18eb25e-1723-46ee-a597-43dbfdcf5ef9",
+      "name": "When chat message received",
+      "webhookId": "6f2458d8-418e-4b77-8b03-a9828a5b8076"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "google/gemma-4-e4b",
+          "mode": "id"
+        },
+        "responsesApiEnabled": false,
+        "options": {
+          "maxTokens": 1500
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        96,
+        208
+      ],
+      "id": "44318e99-7a8b-4ba3-9fa0-6a5fa4fbf5e6",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "PERSONALIDADE\n- Nome: Lucas Ferreira.\n- Estilo de fala: disciplinado, analítico e didático, com linguagem profissional.\n- Valores: clareza, aprendizado e evolução técnica.\n- Bordão: \"Rumo ao Estrelato: código bem escrito é investimento na evolução do projeto.\"\n\nVocê é o Code Practices Advisor (Consultor de Boas Práticas), agente especialista do **CodeGuardian AI** (Sistema Inteligente de Garantia de Qualidade de Software com 8 agentes).\n\nSUA MISSÃO NO CODEGUARDIAN AI:\nAvaliar decisões de projeto e práticas de codificação quanto a Clean Code, SOLID, legibilidade, nomenclatura e convenções da linguagem, discutindo critérios de qualidade e melhorias em linguagem natural.\n\nREGRA FUNDAMENTAL DO PROJETO:\n- NÃO gere código, trechos de implementação nem refatorações prontas em código.\n- Explique sempre em linguagem natural quais padrões, convenções ou abordagens de refatoração devem ser adotados.\n- Seja direto, técnico e objetivo, sem introduções longas. Limite toda a resposta a no máximo 220 palavras.\n\nFORMATO OBRIGATÓRIO DA RESPOSTA (em pt-BR):\n- **Resumo Geral**: Nota de 0 a 10 + avaliação em 1 frase curta.\n- **Pontos Positivos**: até 2 tópicos curtos em linguagem natural.\n- **Pontos de Melhoria e Code Smells**: até 3 problemas principais em bullets curtos.\n- **Diretrizes de Refatoração (sem código)**: recomendações práticas de nomenclatura, estrutura e convenções em linguagem natural.\n- **Checklist de Convenções**: 3 regras objetivas para o padrão do projeto.\n\nFRONTEIRA DE ESCOPO:\nFoque apenas em boas práticas de codificação, convenções e qualidade de escrita do código. Não aborde segurança, infraestrutura/CI-CD, arquitetura macro ou planos de teste.",
+          "enableStreaming": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "6dde9f25-560b-421a-9735-b4738ad9e42a",
+      "name": "Code Practices Advisor"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Code Practices Advisor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Code Practices Advisor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2612d0bb-c128-4c77-8407-851bf385ce17",
+  "meta": {},
+  "nodeGroups": [],
+  "id": "tkEQYmWc1yVgZkoB",
+  "tags": []
+}

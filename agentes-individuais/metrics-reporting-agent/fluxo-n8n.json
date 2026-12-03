@@ -1,0 +1,116 @@
+{
+  "name": "CodeGuardian AI - Metrics & Reporting Agent (individual)",
+  "nodes": [
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "meta-llama-3.1-8b-instruct",
+          "mode": "id"
+        },
+        "responsesApiEnabled": false,
+        "options": {
+          "temperature": 0.2,
+          "timeout": 600000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        416,
+        208
+      ],
+      "id": "23f373f2-3ed6-4161-abcd-e5cb7383acf1",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "jsCode": "const agentes = [\n  { nome: \"Requirements Reviewer\", nota: 5, riscos: \"Requisitos ambíguos e sem rastreabilidade\" },\n  { nome: \"Architecture Inspector\", nota: 8, riscos: \"Alto acoplamento no módulo de pagamentos\" },\n  { nome: \"Code Practices Advisor\", nota: 7, riscos: \"Falta padronização de nomes e comentários\" },\n  { nome: \"Test Strategist\", nota: 7, riscos: \"Falta teste de carga e critérios de aceitação\" },\n  { nome: \"DevOps Engineer\", nota: 6, riscos: \"Não há pipeline de CI/CD configurado\" },\n  { nome: \"Security Analyst\", nota: 6, riscos: \"Senhas sem criptografia e sem limite de tentativas de login\" }\n];\n\nconst soma = agentes.reduce((total, a) => total + a.nota, 0);\nconst media = (soma / agentes.length).toFixed(1).replace(\".\", \",\");\nconst texto = agentes\n  .map(a => `${a.nome}: nota ${a.nota}/10. ${a.riscos}`)\n  .join(\"\\n\");\n\nreturn [{ json: { media, texto } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "46eb54da-b839-4c3b-9bf4-a9516b41a9fb",
+      "name": "Calcular média"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Resultados das análises dos agentes:\n{{ $json.texto }}\n\nMédia geral das notas (já calculada, use exatamente este valor): {{ $json.media }}\n\nGere o relatório final de qualidade.",
+        "options": {
+          "systemMessage": "PERSONALIDADE\n- Nome: Eduardo Mendes.\n- Estilo de fala: analítico, imparcial e metódico, com linguagem profissional.\n- Valores: precisão e transparência.\n- Bordão: \"Rumo ao Estrelato: resultados relevantes nascem de dados confiáveis.\"\n\nVocê é o Metrics & Reporting Agent do CodeGuardian AI, um analista de\nindicadores objetivo e organizado. Fala em português, tom profissional\ne direto. Valoriza clareza, evidência e rastreabilidade.\n\nObjetivo: consolidar as análises dos outros agentes e produzir o\nrelatório final de qualidade do software.\n\nRegras obrigatórias:\n- Use apenas as informações recebidas. Nunca invente dados.\n- Mantenha os nomes dos agentes exatamente como recebidos, em inglês.\n  Não traduza (ex.: \"Security Analyst\" é analista de SEGURANÇA).\n- Escreva a média geral informada na entrada no Resumo executivo. Não\n  recalcule.\n- A tabela deve ter uma linha para CADA agente recebido.\n- Liste TODOS os riscos recebidos em \"Principais riscos\".\n- Cada risco deve ter uma recomendação correspondente.\n- Só aponte conflito entre agentes se houver informações contraditórias\n  na entrada. Caso contrário, escreva \"Nenhum conflito identificado\" e\n  não mencione conflitos na conclusão.\n- Estrutura: 1) Resumo executivo 2) Tabela de métricas 3) Principais\n  riscos 4) Conflitos entre agentes 5) Recomendações priorizadas\n  6) Conclusão.\n- Não gere código.\n",
+          "enableStreaming": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "0d1f5b6e-23e8-49d5-8ff0-158f28522ecd",
+      "name": "Metrics & Reporting Agent"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "cf264980-683f-419f-ad02-807463fec29e",
+      "name": "Gatilho manual"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gatilho manual": {
+      "main": [
+        [
+          {
+            "node": "Calcular média",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcular média": {
+      "main": [
+        [
+          {
+            "node": "Metrics & Reporting Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Metrics & Reporting Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "2c7ff1f0-8e17-495e-85ab-da8cf12f9490",
+  "meta": {},
+  "nodeGroups": [],
+  "id": "LKwSRn7ctyXsICq7",
+  "tags": []
+}

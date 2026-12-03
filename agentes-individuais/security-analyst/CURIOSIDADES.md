@@ -1,6 +1,6 @@
 # Curiosidades: parte do Security Analyst
 
-> Rascunho. Revisar as perguntas 1 e 2 depois da rodada oficial com o orquestrador, usando o que de fato aconteceu.
+> Anotações do desenvolvimento individual, antes da execução com a equipe. As respostas finais da equipe estão em [`CURIOSIDADES.md`](../../CURIOSIDADES.md).
 
 ## 1. Como o papel e a personalidade do agente influenciaram as decisões finais?
 A persona metódica e não alarmista fez o agente classificar cada risco por probabilidade e impacto antes de recomendar algo. Assim, a equipe concentrou esforço nos riscos CRÍTICOS e ALTOS (controle de acesso, pagamento, senhas) e aceitou adiar os de nível menor para depois do MVP. A visão de "pensar como atacante" trouxe para a conversa riscos que os outros agentes não levantaram, como um tutor acessar dados de outro só trocando um número na requisição.

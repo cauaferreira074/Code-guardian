@@ -4,6 +4,8 @@ Agente do **CodeGuardian AI** responsável por identificar vulnerabilidades e fa
 
 Autor: Micael Ferreira
 
+> Esta é a versão individual do agente. A versão que roda com a equipe está no [workflow principal](<../../Estrutura_principal/Code guardian ai (Versão final).json>), com outro prompt e o modelo de 8B.
+
 ---
 
 ## 1. Ficha do agente
