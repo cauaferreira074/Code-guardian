@@ -6,7 +6,7 @@ O projeto tem um workflow principal com os 8 agentes: [`Code guardian ai (Versã
 
 | Agente | Integrante | Workflow individual | No workflow principal |
 |---|---|---|---|
-| Quality Orchestrator | Cauã | - | ✅ |
+| Quality Orchestrator | Toda a equipe | - | ✅ |
 | Test Strategist | Cauã | - | ✅ |
 | Requirements Reviewer | Estevão | [`requirements-reviewer.json`](requirements-reviewer.json) | ✅ |
 | Architecture Inspector | Estevão | - | ✅ |
