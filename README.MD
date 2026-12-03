@@ -1,94 +1,52 @@
-# 🛡️ CodeGuardian
+# 🛡️ CodeGuardian AI
 
-### Agente de Inteligência Artificial para Análise e Auditoria de Código
+Sistema multiagente de garantia de qualidade de software, feito no n8n com IA local. O cliente descreve um sistema em planejamento, 8 agentes analisam a ideia e entregam um relatório com riscos, prioridades e uma proposta de software. Os agentes não geram código.
 
-O **CodeGuardian** é um projeto de automação que utiliza Inteligência Artificial e n8n para auxiliar na análise de código-fonte, identificação de possíveis problemas e geração de recomendações voltadas à qualidade de software.
+## 📦 Entrega
 
-O projeto busca explorar a aplicação prática de agentes de IA no desenvolvimento de software, tornando o processo de análise mais organizado e acessível.
-
----
-
-## 🎯 Objetivo do Projeto
-
-Desenvolver um agente inteligente capaz de receber solicitações relacionadas à análise de código, processar as informações e apresentar respostas estruturadas que auxiliem na identificação de possíveis melhorias.
-
-### Principais objetivos
-
-- Automatizar processos de análise de código.
-- Identificar possíveis problemas e inconsistências.
-- Gerar recomendações de melhorias.
-- Explorar o uso de agentes de Inteligência Artificial.
-- Integrar diferentes serviços por meio de workflows.
-
----
-
-## ⚙️ Tecnologias e Ferramentas
-
-| Tecnologia | Aplicação |
+| Item pedido | Onde está |
 |---|---|
-| n8n | Construção dos fluxos de automação |
-| Inteligência Artificial | Interpretação e análise de código |
-| Webhooks | Comunicação e recebimento de solicitações |
-| JSON | Exportação e organização dos workflows |
+| 1. Documentação dos agentes | [`AGENTES_DOC.MD`](AGENTES_DOC.MD) e [`INSTRUÇÕES.MD`](INSTRUÇÕES.MD) (montagem do workflow) |
+| 2. Prompts utilizados | Pasta de cada agente, na tabela abaixo |
+| 3. Input inicial | [`INPUT-INICIAL.md`](INPUT-INICIAL.md) |
+| 4. Roteiro das interações | [`ROTEIRO-INTERACOES.md`](ROTEIRO-INTERACOES.md) |
+| 5. Evidências de funcionamento | [Relatório final](evidencias/relatorio-final.md), [log da execução](evidencias/log-execucao.md), [relatório de testes](Estrutura_principal/RELATORIO_TESTES.md.MD) e [prints do Security Analyst individual](agentes-individuais/security-analyst/README.md#7-evidências-de-funcionamento) |
+| 6. Curiosidades | [`CURIOSIDADES.md`](CURIOSIDADES.md) |
 
----
+## 👥 Agentes
 
-## 🔄 Funcionamento
+| Agente | Persona | Função | Integrante |
+|---|---|---|---|
+| [Quality Orchestrator](Orchestrator) | Rafael Martins | Cria o plano e distribui as missões | Cauã |
+| [Requirements Reviewer](<Requirements Reviewer>) | Beatriz Almeida | Analisa os requisitos | Estevão |
+| [Architecture Inspector](<Architecture Inspector>) | Helena Martins | Avalia a arquitetura | Estevão |
+| [Code Practices Advisor](<Code Practices Advisor>) | Lucas Ferreira | Recomenda padrões de código | Arthur |
+| [Test Strategist](<Test Strategist>) | Mariana Costa | Define a estratégia de testes | Cauã |
+| [DevOps Engineer](<DevOps Engineer>) | André Oliveira | Cuida de CI/CD, backup e operação | Joaquim |
+| [Security Analyst](<Security Analyst>) | Rafael Duarte | Identifica riscos de segurança | Micael |
+| [Metrics & Reporting Agent](<Metrics & Reporting Agent>) | Eduardo Mendes | Escreve o relatório final | Abraão |
 
-O fluxo de funcionamento do CodeGuardian é organizado nas seguintes etapas:
+Os 8 agentes rodam juntos em uma única máquina, porque nem todos os integrantes têm um computador capaz de rodar um modelo de IA local. Os agentes que também foram montados separados estão em [`agentes-individuais/`](agentes-individuais).
 
-1. **Recebimento:** entrada da solicitação ou código que será analisado.
-2. **Processamento:** o n8n recebe e organiza as informações.
-3. **Análise:** o agente de IA interpreta o conteúdo recebido.
-4. **Geração de resposta:** são produzidas observações e recomendações.
-5. **Retorno:** o resultado é apresentado ao usuário.
+## 🔄 Como funciona
 
----
+1. O cliente envia o briefing pelo chat.
+2. O Quality Orchestrator cria o plano.
+3. Os 6 especialistas analisam o briefing, cada um na sua área.
+4. Um nó de código junta as respostas e calcula os indicadores.
+5. O Metrics & Reporting Agent escreve o relatório final.
 
-## 📁 Estrutura do Repositório
+## ▶️ Como rodar
 
-```text
-CodeGuardian/
-│
-├── workflows/
-│   └── codeguardian.json
-│
-├── screenshots/
-│
-├── docs/
-│
-├── README.md
-│
-└── .gitignore
-```
+1. No LM Studio, carregue o modelo `meta-llama-3.1-8b-instruct` e ligue o servidor local.
+2. No n8n, importe [`Code guardian ai (Versão final).json`](<Estrutura_principal/Code guardian ai (Versão final).json>).
+3. Crie a credencial OpenAI com a Base URL `http://127.0.0.1:1234/v1`. A API Key pode ser qualquer texto, como `lm-studio`.
+4. Selecione a credencial nos 8 nós de modelo, abra o chat e envie o [briefing](INPUT-INICIAL.md).
 
----
+O passo a passo completo está em [`INSTRUÇÕES.MD`](INSTRUÇÕES.MD).
 
-## 🚧 Status do Desenvolvimento
+## 📁 Outras pastas
 
-**Em desenvolvimento.**
-
-O projeto está em fase de construção e aprimoramento, com foco na evolução do agente de IA, organização dos workflows e melhoria da experiência de interação.
-
----
-
-## 🔐 Segurança
-
-- Não compartilhar credenciais de API.
-- Não publicar tokens de autenticação.
-- Manter informações sensíveis fora do repositório.
-- Revisar os arquivos JSON antes de publicá-los.
-
----
-
-## 👨‍💻 Sobre o Projeto
-
-O CodeGuardian é um projeto de aprendizado e desenvolvimento prático, voltado à exploração de Inteligência Artificial, automação de processos e qualidade de software.
-
-**Desenvolvido por:** Cauã Gabriel
-
-**GitHub:** [Adicionar link do perfil]
-
----
-
-*CodeGuardian — Inteligência Artificial aplicada à qualidade de software.*
+- [`Estrutura_principal/`](Estrutura_principal): workflow final, primeira versão do orquestrador e relatório de testes.
+- [`agentes-individuais/`](agentes-individuais): workflows de cada agente separado.
+- [`screenshots/`](screenshots): print da primeira versão do workflow.

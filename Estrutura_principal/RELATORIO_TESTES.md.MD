@@ -677,6 +677,8 @@ Importante: esses seis itens são cenários preparados para teste. Não represen
 9.4 Resultado disponível
 Os prompts e o cenário foram preparados, mas não há evidência suficiente no material consultado para afirmar que essa execução integrada foi concluída.
 
+Depois, o workflow com os oito agentes foi executado com o briefing do Teste 04. As respostas estão no [log da execução](../evidencias/log-execucao.md).
+
 10. Inspeção da estrutura do workflow n8n
 Além dos testes de respostas, foi realizada uma comparação documental entre a especificação do projeto e a exportação JSON do workflow.
 
@@ -754,8 +756,8 @@ Para concluir a validação do Rumo ao Estrelato, ainda é necessário:
 - [ ] Testar o envio de arquivos .txt e .json.
 - [ ] Verificar se o conteúdo dos arquivos chega aos agentes.
 - [ ] Registrar as entradas e saídas individuais dos agentes.
-- [ ] Guardar a saída do nó de indicadores.
-- [ ] Guardar o relatório final gerado pelo workflow.
+- [x] Guardar a saída do nó de indicadores.
+- [x] Guardar o relatório final gerado pelo workflow.
 - [ ] Repetir os testes após alterações nos prompts ou na lógica de consolidação.
 
 13. Conclusão geral
