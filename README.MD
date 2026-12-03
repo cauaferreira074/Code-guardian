@@ -6,7 +6,7 @@ Sistema multiagente de garantia de qualidade de software, feito no n8n com IA lo
 
 | Item pedido | Onde está |
 |---|---|
-| 1. Documentação dos agentes | [`AGENTES_DOC.MD`](AGENTES_DOC.MD) e [`INSTRUÇÕES.MD`](INSTRUÇÕES.MD) (montagem do workflow) |
+| 1. Documentação dos agentes | [`PERSONALIDADES.md`](PERSONALIDADES.md), [`AGENTES_DOC.MD`](AGENTES_DOC.MD) e [`INSTRUÇÕES.MD`](INSTRUÇÕES.MD) (montagem do workflow) |
 | 2. Prompts utilizados | Pasta de cada agente, na tabela abaixo |
 | 3. Input inicial | [`INPUT-INICIAL.md`](INPUT-INICIAL.md) |
 | 4. Roteiro das interações | [`ROTEIRO-INTERACOES.md`](ROTEIRO-INTERACOES.md) |
@@ -17,7 +17,7 @@ Sistema multiagente de garantia de qualidade de software, feito no n8n com IA lo
 
 | Agente | Persona | Função | Integrante |
 |---|---|---|---|
-| [Quality Orchestrator](Orchestrator) | Rafael Martins | Cria o plano e distribui as missões | Cauã |
+| [Quality Orchestrator](Orchestrator) | Rafael Martins | Cria o plano e distribui as missões | Toda a equipe |
 | [Requirements Reviewer](<Requirements Reviewer>) | Beatriz Almeida | Analisa os requisitos | Estevão |
 | [Architecture Inspector](<Architecture Inspector>) | Helena Martins | Avalia a arquitetura | Estevão |
 | [Code Practices Advisor](<Code Practices Advisor>) | Lucas Ferreira | Recomenda padrões de código | Arthur |
